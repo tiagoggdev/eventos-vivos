@@ -25,7 +25,6 @@ obj/
 *.snupkg
 .nuget/
 packages/
-*.csproj
 
 appsettings.Development.json
 appsettings.Local.json

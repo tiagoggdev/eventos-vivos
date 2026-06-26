@@ -4,7 +4,7 @@ Sistema de reservas para eventos con backend .NET 10 + Angular 19. Arquitectura 
 
 ## Enlaces
 
-- **Frontend:** https://ev-frontend-xxxxx.azurestaticapps.net
+- **Frontend:** https://brave-river-00eee1e10-preview.centralus.7.azurestaticapps.net
 - **API:** https://ev-eventosvivos-api-fvbmgafvd7g6hwb3.centralus-01.azurewebsites.net/api
 
 ## Inicio rápido
@@ -28,3 +28,4 @@ Para más detalle → [docs/guia-ejecucion-local.md](docs/guia-ejecucion-local.m
 | [Arquitectura del sistema](docs/arquitectura-del-sistema.md) | Clean Architecture, stack tecnológico, decisiones técnicas, despliegue |
 | [Documentación de pruebas](docs/test-documentation.md) | Pruebas de integración con xUnit + WebApplicationFactory |
 | [Colección Postman](docs/EventosVivos.postman_collection.json) | Endpoints de la API para importar en Postman |
+| [ERD](docs/eventosvivo-erd.drawio) |

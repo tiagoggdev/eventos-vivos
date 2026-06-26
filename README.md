@@ -5,7 +5,7 @@ Sistema de reservas para eventos con backend .NET 10 + Angular 19. Arquitectura 
 ## Enlaces
 
 - **Frontend:** https://brave-river-00eee1e10-preview.centralus.7.azurestaticapps.net
-- **API:** https://ev-eventosvivos-api-fvbmgafvd7g6hwb3.centralus-01.azurewebsites.net/api
+- **API:** https://ev-eventosvivos-api-fvbmgafvd7g6hwb3.centralus-01.azurewebsites.net/api/venues
 
 ## Inicio rápido
 

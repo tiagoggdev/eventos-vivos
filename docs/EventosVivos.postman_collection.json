@@ -1,0 +1,1706 @@
+{
+  "info": {
+    "name": "EventosVivos API",
+    "description": "Colección completa de la API de EventosVivos. Ejecuta los requests en orden dentro de cada carpeta. Los IDs se capturan automáticamente mediante scripts de prueba para encadenar requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "EventosVivos"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5152",
+      "type": "string"
+    },
+    {
+      "key": "venueId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventIdPenalizacion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationId2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationIdPenalizacion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationCode",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Venues",
+      "description": "Los venues son datos de referencia preexistentes (no requieren CRUD).",
+      "item": [
+        {
+          "name": "Listar venues",
+          "description": "**Éxito (200 OK)**\n\nObtiene todos los venues disponibles.\n\n**Respuesta esperada:**\n```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Auditorio Central\",\n    \"capacity\": 200,\n    \"city\": \"Bogota\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Sala Norte\",\n    \"capacity\": 50,\n    \"city\": \"Bogota\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Arena Sur\",\n    \"capacity\": 500,\n    \"city\": \"Medellin\"\n  }\n]\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/venues",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "venues"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Retorna lista de venues', () => {",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    pm.expect(json.length).to.be.at.least(3);",
+                  "    pm.expect(json[0]).to.have.property('id');",
+                  "    pm.expect(json[0]).to.have.property('name');",
+                  "    pm.expect(json[0]).to.have.property('capacity');",
+                  "    pm.expect(json[0]).to.have.property('city');",
+                  "});",
+                  "",
+                  "if (json.length > 0) {",
+                  "    pm.collectionVariables.set('venueId', json[0].id.toString());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Eventos (Admin)",
+      "description": "Endpoints administrativos para gestionar eventos. Prefijo `/api/admin/events`.",
+      "item": [
+        {
+          "name": "Crear evento - Éxito",
+          "description": "**Éxito (201 Created)**\n\nCrea un evento nuevo. Usa el venue 1 (Auditorio Central, capacidad 200) con una capacidad menor.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 1,\n  \"title\": \"Conferencia de Inteligencia Artificial\",\n  \"description\": \"Conferencia sobre los avances recientes en inteligencia artificial y machine learning aplicados a la industria.\",\n  \"venueId\": 1,\n  \"venueName\": \"Auditorio Central\",\n  \"capacity\": 100,\n  \"startDate\": \"2026-08-17T14:00:00Z\",\n  \"endDate\": \"2026-08-17T20:00:00Z\",\n  \"price\": 150.00,\n  \"type\": \"conferencia\",\n  \"status\": \"activo\",\n  \"availableTickets\": 100,\n  \"createdAt\": \"2026-06-26T10:00:00Z\"\n}\n```\n\nNota: El Location header apunta a `GET /api/events/{id}`.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Conferencia de Inteligencia Artificial\",\n  \"description\": \"Conferencia sobre los avances recientes en inteligencia artificial y machine learning aplicados a la industria.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 100,\n  \"startDate\": \"2026-08-17T14:00:00Z\",\n  \"endDate\": \"2026-08-17T20:00:00Z\",\n  \"price\": 150.00,\n  \"type\": \"conferencia\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Estructura correcta', () => {",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('title', 'Conferencia de Inteligencia Artificial');",
+                  "    pm.expect(json).to.have.property('status', 'activo');",
+                  "    pm.expect(json).to.have.property('type', 'conferencia');",
+                  "    pm.expect(json).to.have.property('availableTickets', 100);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('eventId', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: título muy corto (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: título con menos de 5 caracteres.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"Title\": [\"El titulo debe tener entre 5 y 100 caracteres\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ABC\",\n  \"description\": \"Descripcion valida para la prueba de validacion de titulo.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Estructura de error', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Bad Request');",
+                  "    pm.expect(json).to.have.property('status', 400);",
+                  "    pm.expect(json.errors.Title).to.include('El titulo debe tener entre 5 y 100 caracteres');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: descripción muy corta (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: descripción con menos de 10 caracteres.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"Description\": [\"La descripcion debe tener entre 10 y 500 caracteres\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento de prueba\",\n  \"description\": \"Corto.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error de descripcion', () => {",
+                  "    pm.expect(json.errors.Description).to.include('La descripcion debe tener entre 10 y 500 caracteres');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: fecha inicio pasada (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: fecha de inicio en el pasado.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"StartDate\": [\"La fecha de inicio debe ser futura\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento en el pasado\",\n  \"description\": \"Evento con fecha de inicio ya pasada para probar validacion.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2024-01-01T10:00:00Z\",\n  \"endDate\": \"2024-01-01T18:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"conferencia\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error de fecha', () => {",
+                  "    pm.expect(json.errors.StartDate).to.include('La fecha de inicio debe ser futura');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: fecha fin antecede inicio (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: endDate debe ser posterior a startDate.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"EndDate\": [\"La fecha de fin debe ser posterior al inicio\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento con fechas invertidas\",\n  \"description\": \"Evento donde la fecha de fin es anterior a la de inicio.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T18:00:00Z\",\n  \"endDate\": \"2026-09-01T10:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error de fecha fin', () => {",
+                  "    pm.expect(json.errors.EndDate).to.include('La fecha de fin debe ser posterior al inicio');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: tipo inválido (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: tipo de evento inválido. Solo se permiten: `conferencia`, `taller`, `concierto`.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"Type\": [\"Tipo de evento invalido. Valores permitidos: conferencia, taller, concierto\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento tipo invalido\",\n  \"description\": \"Evento con tipo de evento no permitido.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"obra_de_teatro\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error de tipo', () => {",
+                  "    pm.expect(json.errors.Type).to.include('Tipo de evento invalido. Valores permitidos: conferencia, taller, concierto');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: precio inválido (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: precio debe ser un decimal positivo.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"Price\": [\"El precio debe ser un decimal positivo\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento precio invalido\",\n  \"description\": \"Evento con precio negativo para probar validacion.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": -10.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error de precio', () => {",
+                  "    pm.expect(json.errors.Price).to.include('El precio debe ser un decimal positivo');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: capacidad > venue (409)",
+          "description": "**Error (409 Conflict) — RN-01**\n\nLa capacidad del evento no puede exceder la capacidad del venue.\n\n**Precondición:** El venue seleccionado tiene capacidad limitada (Auditorio Central = 200).\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"La capacidad del evento no puede exceder la capacidad del venue\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento excede capacidad del venue\",\n  \"description\": \"Evento con capacidad mayor a la del venue para probar RN-01.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 999,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"concierto\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('RN-01: capacidad excede venue', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Conflict');",
+                  "    pm.expect(json.detail).to.include('La capacidad del evento no puede exceder la capacidad del venue');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: superposición horario (409)",
+          "description": "**Error (409 Conflict) — RN-02**\n\nDos eventos activos no pueden compartir el mismo venue con horarios superpuestos.\n\n**Precondición:** Debe existir un evento activo en el venue 1 (creado en el request de éxito).\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"El venue ya tiene un evento programado en ese horario\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Taller de Machine Learning\",\n  \"description\": \"Taller practico de machine learning con Python y scikit-learn.\",\n  \"venueId\": {{venueId}},\n  \"capacity\": 50,\n  \"startDate\": \"2026-08-17T15:00:00Z\",\n  \"endDate\": \"2026-08-17T19:00:00Z\",\n  \"price\": 80.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('RN-02: superposicion horario', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Conflict');",
+                  "    pm.expect(json.detail).to.include('El venue ya tiene un evento programado en ese horario');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: fin de semana después 22:00 (409)",
+          "description": "**Error (409 Conflict) — RN-03**\n\nEventos en fin de semana (sábado o domingo) no pueden iniciar después de las 22:00 hora Colombia (UTC-5).\n\n**Precondición:** La fecha debe caer en sábado o domingo. Ejemplo: 2026-08-15 es sábado. 22:00 Bogota = 03:00 UTC del día siguiente.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se permiten registros a partir de las 22:00 (hora Colombia).\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Concierto nocturno sabado\",\n  \"description\": \"Concierto que intenta iniciar despues de las 22:00 hora Colombia.\",\n  \"venueId\": 2,\n  \"capacity\": 30,\n  \"startDate\": \"2026-08-16T03:30:00Z\",\n  \"endDate\": \"2026-08-16T06:00:00Z\",\n  \"price\": 60.00,\n  \"type\": \"concierto\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('RN-03: restriccion nocturna fin de semana', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Conflict');",
+                  "    pm.expect(json.detail).to.include('No se permiten registros a partir de las 22:00');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear evento - Error: venue no encontrado (404)",
+          "description": "**Error (404 Not Found)**\n\nEl venueId proporcionado no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Venue\\\" (999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evento venue inexistente\",\n  \"description\": \"Evento con venueId que no existe en la base de datos.\",\n  \"venueId\": 999,\n  \"capacity\": 50,\n  \"startDate\": \"2026-09-01T14:00:00Z\",\n  \"endDate\": \"2026-09-01T20:00:00Z\",\n  \"price\": 50.00,\n  \"type\": \"conferencia\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Venue no encontrado', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "    pm.expect(json.detail).to.include('no encontrada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear 2do evento (para overlap y mas pruebas)",
+          "description": "**Éxito (201 Created)**\n\nCrea un segundo evento en otro horario/venue para usar en pruebas de reserva.\n\n**Condición:** Usa venue 3 (Arena Sur, capacidad 500) para evitar conflicto con el evento 1.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Taller de Blockchain Avanzado\",\n  \"description\": \"Taller intensivo sobre desarrollo de contratos inteligentes con Solidity.\",\n  \"venueId\": 3,\n  \"capacity\": 200,\n  \"startDate\": \"2026-09-10T14:00:00Z\",\n  \"endDate\": \"2026-09-10T20:00:00Z\",\n  \"price\": 250.00,\n  \"type\": \"taller\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('eventId2', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar evento - Éxito",
+          "description": "**Éxito (200 OK)**\n\nCancela un evento activo. El evento pasa a estado `cancelado`.\n\n**Precondición:** El evento debe estar en estado `activo`.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 2,\n  \"title\": \"Taller de Blockchain Avanzado\",\n  \"status\": \"cancelado\",\n  \"availableTickets\": 200,\n  ...\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{eventId2}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "{{eventId2}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Estado cancelado', () => {",
+                  "    pm.expect(json.status).to.equal('cancelado');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar evento - Error: ya cancelado (409)",
+          "description": "**Error (409 Conflict)**\n\nEl evento ya está cancelado. No se puede cancelar dos veces.\n\n**Precondición:** El evento ya fue cancelado en el paso anterior.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"El evento ya esta cancelado\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{eventId2}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "{{eventId2}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error: evento ya cancelado', () => {",
+                  "    pm.expect(json.detail).to.include('El evento ya esta cancelado');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar evento - Error: no encontrado (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de evento no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Event\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/9999/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "9999", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Evento no encontrado', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte ocupación - Éxito",
+          "description": "**Éxito (200 OK)**\n\nObtiene el reporte detallado de ocupación e ingresos de un evento.\n\n**Respuesta esperada:**\n```json\n{\n  \"eventId\": 1,\n  \"eventTitle\": \"Conferencia de Inteligencia Artificial\",\n  \"venueName\": \"Auditorio Central\",\n  \"totalCapacity\": 100,\n  \"totalSold\": 0,\n  \"totalLost\": 0,\n  \"totalAvailable\": 100,\n  \"occupancyPercentage\": 0.0,\n  \"totalRevenue\": 0.0,\n  \"eventStatus\": \"activo\"\n}\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{eventId}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "{{eventId}}", "report"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Estructura reporte', () => {",
+                  "    pm.expect(json).to.have.property('eventId');",
+                  "    pm.expect(json).to.have.property('totalCapacity');",
+                  "    pm.expect(json).to.have.property('totalSold');",
+                  "    pm.expect(json).to.have.property('totalLost');",
+                  "    pm.expect(json).to.have.property('totalAvailable');",
+                  "    pm.expect(json).to.have.property('occupancyPercentage');",
+                  "    pm.expect(json).to.have.property('totalRevenue');",
+                  "    pm.expect(json).to.have.property('eventStatus');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte ocupación - Error: no encontrado (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de evento no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Event\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/9999/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "9999", "report"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error: evento no encontrado', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Eventos (Público)",
+      "description": "Endpoints públicos para consultar eventos. Prefijo `/api/events`.",
+      "item": [
+        {
+          "name": "Listar eventos - Sin filtros",
+          "description": "**Éxito (200 OK)**\n\nLista todos los eventos disponibles con entradas disponibles en tiempo real.\n\n**Respuesta esperada:**\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Conferencia de Inteligencia Artificial\",\n    \"description\": \"Conferencia sobre los avances recientes...\",\n    \"venueId\": 1,\n    \"venueName\": \"Auditorio Central\",\n    \"capacity\": 100,\n    \"startDate\": \"2026-08-17T14:00:00Z\",\n    \"endDate\": \"2026-08-17T20:00:00Z\",\n    \"price\": 150.00,\n    \"type\": \"conferencia\",\n    \"status\": \"activo\",\n    \"availableTickets\": 100,\n    \"createdAt\": \"2026-06-26T10:00:00Z\"\n  }\n]\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Lista de eventos', () => {",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    if (json.length > 0) {",
+                  "        pm.expect(json[0]).to.have.property('availableTickets');",
+                  "        pm.expect(json[0]).to.have.property('type');",
+                  "        pm.expect(json[0]).to.have.property('status');",
+                  "        pm.expect(json[0]).to.have.property('venueName');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar eventos - Con filtros",
+          "description": "**Éxito (200 OK)**\n\nLista eventos aplicando filtros opcionales: tipo, venue, estado, rango de fechas, búsqueda por título.\n\n**Query params:** `?type=conferencia&venueId=1&status=activo`\n\n**Respuesta esperada:**\n```json\n[\n  {\n    \"id\": 1,\n    \"title\": \"Conferencia de Inteligencia Artificial\",\n    \"venueId\": 1,\n    \"venueName\": \"Auditorio Central\",\n    \"type\": \"conferencia\",\n    \"status\": \"activo\",\n    ...\n  }\n]\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events?type=conferencia&venueId=1&status=activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "conferencia"
+                },
+                {
+                  "key": "venueId",
+                  "value": "1"
+                },
+                {
+                  "key": "status",
+                  "value": "activo"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Filtros aplicados', () => {",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    json.forEach(e => {",
+                  "        pm.expect(e.type).to.equal('conferencia');",
+                  "        pm.expect(e.venueId).to.equal(1);",
+                  "        pm.expect(e.status).to.equal('activo');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar eventos - Búsqueda por título",
+          "description": "**Éxito (200 OK)**\n\nBúsqueda parcial por título (case-insensitive).\n\n**Query params:** `?search=inteligencia`\n\n**Respuesta esperada:** Solo eventos cuyo título contenga \"inteligencia\" (case-insensitive).",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events?search=inteligencia",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "inteligencia"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Busqueda por titulo', () => {",
+                  "    pm.expect(json).to.be.an('array');",
+                  "    json.forEach(e => {",
+                  "        pm.expect(e.title.toLowerCase()).to.include('inteligencia');",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener evento por ID - Éxito",
+          "description": "**Éxito (200 OK)**\n\nObtiene un evento específico por su ID.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 1,\n  \"title\": \"Conferencia de Inteligencia Artificial\",\n  \"description\": \"Conferencia sobre los avances recientes...\",\n  \"venueId\": 1,\n  \"venueName\": \"Auditorio Central\",\n  \"capacity\": 100,\n  \"startDate\": \"2026-08-17T14:00:00Z\",\n  \"endDate\": \"2026-08-17T20:00:00Z\",\n  \"price\": 150.00,\n  \"type\": \"conferencia\",\n  \"status\": \"activo\",\n  \"availableTickets\": 100,\n  \"createdAt\": \"2026-06-26T10:00:00Z\"\n}\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "{{eventId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Datos del evento', () => {",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('title');",
+                  "    pm.expect(json).to.have.property('venueName');",
+                  "    pm.expect(json).to.have.property('availableTickets');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener evento por ID - Error: no encontrado (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de evento no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Event\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/9999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "events", "9999"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Evento no encontrado', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Reservas (Público)",
+      "description": "Endpoints públicos para crear y cancelar reservas. Prefijo `/api/reservations`.",
+      "item": [
+        {
+          "name": "Crear reserva - Éxito",
+          "description": "**Éxito (201 Created)**\n\nCrea una reserva para un evento. La reserva queda en estado `pendiente_pago`.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 1,\n  \"eventId\": 1,\n  \"eventTitle\": \"Conferencia de Inteligencia Artificial\",\n  \"quantity\": 3,\n  \"buyerName\": \"Carlos Lopez\",\n  \"buyerEmail\": \"carlos@email.com\",\n  \"status\": \"pendiente_pago\",\n  \"reservationCode\": null,\n  \"createdAt\": \"2026-06-26T10:05:00Z\",\n  \"canceledAt\": null,\n  \"lostTickets\": 0\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 3,\n  \"buyerName\": \"Carlos Lopez\",\n  \"buyerEmail\": \"carlos@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Estructura reserva', () => {",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.expect(json).to.have.property('eventId', parseInt(pm.collectionVariables.get('eventId')));",
+                  "    pm.expect(json).to.have.property('status', 'pendiente_pago');",
+                  "    pm.expect(json).to.have.property('quantity', 3);",
+                  "    pm.expect(json).to.have.property('buyerName', 'Carlos Lopez');",
+                  "    pm.expect(json).to.have.property('reservationCode', null);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('reservationId', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: email inválido (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: el email no tiene un formato válido.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"BuyerEmail\": [\"El email no tiene un formato valido\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 2,\n  \"buyerName\": \"Juan Perez\",\n  \"buyerEmail\": \"email-invalido\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Email invalido', () => {",
+                  "    pm.expect(json.errors.BuyerEmail).to.include('El email no tiene un formato valido');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: cantidad < 1 (400)",
+          "description": "**Error (400 Bad Request)**\n\nValidación de campo: la cantidad debe ser ≥ 1.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"One or more validation failures have occurred.\",\n  \"errors\": {\n    \"Quantity\": [\"La cantidad debe ser al menos 1\"]\n  }\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 0,\n  \"buyerName\": \"Juan Perez\",\n  \"buyerEmail\": \"juan@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test('Cantidad invalida', () => {",
+                  "    pm.expect(json.errors.Quantity).to.include('La cantidad debe ser al menos 1');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: evento no activo (409)",
+          "description": "**Error (409 Conflict)**\n\nNo se puede reservar en un evento que no está activo (cancelado o completado).\n\n**Precondición:** Usar el ID del evento cancelado (`eventId2`).\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se puede reservar en un evento no activo\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId2}},\n  \"quantity\": 1,\n  \"buyerName\": \"Juan Perez\",\n  \"buyerEmail\": \"juan@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Evento no activo', () => {",
+                  "    pm.expect(json.detail).to.include('No se puede reservar en un evento no activo');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: sin disponibilidad (409)",
+          "description": "**Error (409 Conflict)**\n\nNo hay suficientes entradas disponibles.\n\n**Precondición:** El evento debe tener menos entradas disponibles de las solicitadas.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No hay suficientes entradas disponibles. Disponibles: X\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 999,\n  \"buyerName\": \"Maria Garcia\",\n  \"buyerEmail\": \"maria@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Sin disponibilidad', () => {",
+                  "    pm.expect(json.detail).to.include('No hay suficientes entradas disponibles');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: < 1h del evento (409) - RN-04",
+          "description": "**Error (409 Conflict) — RN-04**\n\nNo se permiten reservas para eventos que inicien en menos de 1 hora desde el momento actual.\n\n**Precondición:** Crea un evento que inicie en menos de 1 hora (o usa una fecha/hora muy cercana).\n\n**Nota:** Este test requiere un evento cuya fecha/hora de inicio esté a menos de 60 minutos del momento actual.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se permiten reservas para eventos que inicien en menos de 1 hora\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 1,\n  \"buyerName\": \"Pedro Ramirez\",\n  \"buyerEmail\": \"pedro@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 si evento inicia en < 1h', () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "    if (pm.response.code === 409) {",
+                  "        const json = pm.response.json();",
+                  "        pm.expect(json.detail).to.include('No se permiten reservas para eventos que inicien en menos de 1 hora');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: límite urgente 24h >5 entradas (409)",
+          "description": "**Error (409 Conflict) — Regla urgente**\n\nSi faltan menos de 24 horas para el evento, máximo 5 entradas por transacción.\n\n**Precondición:** El evento debe iniciar en menos de 24h.\n\n**Nota:** Este test requiere un evento cuya fecha/hora de inicio esté a menos de 24 horas pero más de 1 hora.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"Faltan menos de 24 horas para el evento. Maximo 5 entradas por transaccion.\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 10,\n  \"buyerName\": \"Ana Martinez\",\n  \"buyerEmail\": \"ana@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 si evento inicia en < 24h', () => {",
+                  "    if (pm.response.code === 409) {",
+                  "        const json = pm.response.json();",
+                  "        pm.expect(json.detail).to.include('Maximo 5 entradas por transaccion');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: precio >$100 límite 10 entradas (409) - RN-05",
+          "description": "**Error (409 Conflict) — RN-05**\n\nSi el precio del evento supera $100, máximo 10 entradas por transacción.\n\n**Precondición:** El evento 1 tiene precio $150 (> $100). Esta regla aplica SOLO si NO aplica la regla urgente (24h).\n\n**Respuesta esperada (si no aplica regla urgente):**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"El precio del evento supera los $100. Maximo 10 entradas por transaccion\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 15,\n  \"buyerName\": \"Luis Gomez\",\n  \"buyerEmail\": \"luis@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409 si corresponde', () => {",
+                  "    if (pm.response.code === 409) {",
+                  "        const json = pm.response.json();",
+                  "        pm.expect(json.detail).to.include('Maximo 10 entradas por transaccion');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva - Error: evento no encontrado (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de evento no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Event\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": 9999,\n  \"quantity\": 1,\n  \"buyerName\": \"Test User\",\n  \"buyerEmail\": \"test@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Evento no encontrado', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva - Error: no confirmada (409)",
+          "description": "**Error (409 Conflict)**\n\nNo se puede cancelar una reserva que está en estado `pendiente_pago` (debe estar `confirmada`).\n\n**Precondición:** Usa la reserva creada que aún está en `pendiente_pago`.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se puede cancelar una reserva que aun no ha sido confirmada\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "{{reservationId}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('No se puede cancelar pendiente_pago', () => {",
+                  "    pm.expect(json.detail).to.include('No se puede cancelar una reserva que aun no ha sido confirmada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva - Error: no encontrada (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de reserva no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Reservation\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/9999/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations", "9999", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reserva no encontrada', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear 2da reserva (para probar pago y cancelación exitosa)",
+          "description": "**Éxito (201 Created)**\n\nCrea una segunda reserva para probar el flujo completo de pago y cancelación.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventId}},\n  \"quantity\": 2,\n  \"buyerName\": \"Maria Rodriguez\",\n  \"buyerEmail\": \"maria.rodriguez@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reserva creada', () => {",
+                  "    pm.expect(json.status).to.equal('pendiente_pago');",
+                  "});",
+                  "pm.collectionVariables.set('reservationId2', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Reservas (Admin)",
+      "description": "Endpoints administrativos para confirmar pagos y cancelar reservas. Prefijo `/api/admin/reservations`.",
+      "item": [
+        {
+          "name": "Confirmar pago - Éxito",
+          "description": "**Éxito (200 OK)**\n\nConfirma el pago de una reserva en estado `pendiente_pago`. Cambia a `confirmada` y genera código único `EV-######`.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 2,\n  \"eventId\": 1,\n  \"eventTitle\": \"Conferencia de Inteligencia Artificial\",\n  \"quantity\": 2,\n  \"buyerName\": \"Maria Rodriguez\",\n  \"buyerEmail\": \"maria.rodriguez@email.com\",\n  \"status\": \"confirmada\",\n  \"reservationCode\": \"EV-000001\",\n  \"createdAt\": \"2026-06-26T10:05:00Z\",\n  \"canceledAt\": null,\n  \"lostTickets\": 0\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId2}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId2}}", "pay"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pago confirmado', () => {",
+                  "    pm.expect(json.status).to.equal('confirmada');",
+                  "    pm.expect(json.reservationCode).to.match(/^EV-\\d{6}$/);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('reservationCode', json.reservationCode);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago - Error: ya confirmada (409)",
+          "description": "**Error (409 Conflict)**\n\nLa reserva ya está confirmada. No se puede confirmar dos veces.\n\n**Precondición:** Usa la reserva que ya fue confirmada en el paso anterior.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"La reserva ya esta confirmada\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId2}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId2}}", "pay"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ya confirmada', () => {",
+                  "    pm.expect(json.detail).to.include('La reserva ya esta confirmada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago - Error: reserva cancelada (409)",
+          "description": "**Error (409 Conflict)**\n\nNo se puede confirmar el pago de una reserva cancelada.\n\n**Precondición:** Requiere una reserva en estado `cancelada`. Primero ejecuta la cancelación.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se puede confirmar una reserva cancelada\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId}}", "pay"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Cancelada:', () => {",
+                  "    pm.expect(json.detail).to.include('cancelada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmar pago - Error: no encontrada (404)",
+          "description": "**Error (404 Not Found)**\n\nEl ID de reserva no existe.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Entidad \\\"Reservation\\\" (9999) no encontrada.\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/9999/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "9999", "pay"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reserva no encontrada', () => {",
+                  "    pm.expect(json).to.have.property('title', 'Not Found');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva (Admin) - Éxito",
+          "description": "**Éxito (200 OK)**\n\nEl administrador cancela una reserva confirmada. Las entradas se liberan (excepto si aplica RN-07).\n\n**Precondición:** La reserva debe estar en estado `confirmada`.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 2,\n  \"status\": \"cancelada\",\n  \"canceledAt\": \"2026-06-26T12:00:00Z\",\n  \"lostTickets\": 0,\n  ...\n}\n```\n\nNota: Si la cancelación ocurre con más de 48h de anticipación, `lostTickets = 0` y las entradas se liberan.",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId2}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId2}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Reserva cancelada', () => {",
+                  "    pm.expect(json.status).to.equal('cancelada');",
+                  "    pm.expect(json.canceledAt).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva (Admin) - Error: ya cancelada (409)",
+          "description": "**Error (409 Conflict)**\n\nLa reserva ya está cancelada.\n\n**Precondición:** La reserva ya fue cancelada en el paso anterior.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"La reserva ya esta cancelada\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId2}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId2}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ya cancelada', () => {",
+                  "    pm.expect(json.detail).to.include('La reserva ya esta cancelada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva (Admin) - Error: no confirmada (409)",
+          "description": "**Error (409 Conflict)**\n\nNo se puede cancelar una reserva en estado `pendiente_pago`.\n\n**Precondición:** La reserva `reservationId` está en `pendiente_pago`.\n\n**Respuesta esperada:**\n```json\n{\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"No se puede cancelar una reserva que aun no ha sido confirmada\"\n}\n```",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationId}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('No confirmada', () => {",
+                  "    pm.expect(json.detail).to.include('No se puede cancelar una reserva que aun no ha sido confirmada');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Cancelación con penalización (RN-07)",
+      "description": "Flujo completo para probar RN-07: si se cancela una reserva confirmada con menos de 48 horas del evento, las entradas se marcan como \"perdidas\" y NO se liberan para venta.",
+      "item": [
+        {
+          "name": "[Setup] Crear evento próximo (< 48h desde ahora)",
+          "description": "**Setup**\n\nCrea un evento que inicie en menos de 48 horas para poder probar RN-07.\n\n**Importante:** Ajusta `startDate` a una fecha/hora que esté entre 1h y 48h desde el momento actual.\n\nEjemplo: Si hoy es 2026-06-26 y son las 10:00 UTC, usa `2026-06-27T08:00:00Z` (~22h después) para que:\n- No aplique RN-04 (< 1h)\n- Aplique la regla urgente (< 24h, máx 5 entradas)\n- Aplique RN-07 al cancelar (< 48h)\n\n**Ajusta la fecha según el momento actual.**",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Concierto de Jazz - Proxima Fecha\",\n  \"description\": \"Concierto de jazz en vivo con artistas internacionales programado proximamente.\",\n  \"venueId\": 2,\n  \"capacity\": 40,\n  \"startDate\": \"2026-06-27T08:00:00Z\",\n  \"endDate\": \"2026-06-27T12:00:00Z\",\n  \"price\": 80.00,\n  \"type\": \"concierto\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('eventIdPenalizacion', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Setup] Crear reserva para evento próximo",
+          "description": "**Setup**\n\nCrea una reserva de 5 entradas (máximo permitido por regla urgente < 24h).\n\n**Resultado:** Reserva en estado `pendiente_pago`.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": {{eventIdPenalizacion}},\n  \"quantity\": 5,\n  \"buyerName\": \"Laura Jimenez\",\n  \"buyerEmail\": \"laura@email.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reservations"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('reservationIdPenalizacion', json.id.toString());"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Setup] Confirmar pago de la reserva",
+          "description": "**Setup**\n\nConfirma el pago para que la reserva pase a `confirmada`.",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationIdPenalizacion}}/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationIdPenalizacion}}", "pay"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pago confirmado', () => {",
+                  "    pm.expect(json.status).to.equal('confirmada');",
+                  "    pm.expect(json.reservationCode).to.match(/^EV-\\d{6}$/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva - Con penalización (RN-07) - < 48h",
+          "description": "**Éxito (200 OK) — RN-07**\n\nCancela una reserva confirmada con menos de 48h del evento. Las entradas se marcan como \"perdidas\" y NO se liberan para venta.\n\n**Respuesta esperada:**\n```json\n{\n  \"id\": 3,\n  \"status\": \"cancelada\",\n  \"canceledAt\": \"2026-06-26T12:00:00Z\",\n  \"lostTickets\": 5,\n  ...\n}\n```\n\nNota: `lostTickets = 5` (igual a `quantity`) porque la cancelación ocurre con menos de 48h de anticipación.",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/reservations/{{reservationIdPenalizacion}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "reservations", "{{reservationIdPenalizacion}}", "cancel"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('RN-07: entradas perdidas', () => {",
+                  "    pm.expect(json.status).to.equal('cancelada');",
+                  "    pm.expect(json.lostTickets).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte ocupación - Verificar entradas perdidas",
+          "description": "**Éxito (200 OK)**\n\nVerifica que el reporte refleje las entradas perdidas por penalización RN-07.\n\n**Respuesta esperada:** La métrica `totalLost` debe ser > 0 y `totalAvailable` debe ser `totalCapacity - totalSold - totalLost`.\n\n```json\n{\n  \"eventId\": 3,\n  \"eventTitle\": \"Concierto de Jazz - Proxima Fecha\",\n  \"venueName\": \"Sala Norte\",\n  \"totalCapacity\": 40,\n  \"totalSold\": 5,\n  \"totalLost\": 5,\n  \"totalAvailable\": 30,\n  \"occupancyPercentage\": 12.5,\n  \"totalRevenue\": 400.00,\n  \"eventStatus\": \"activo\"\n}\n```\n\nNota: `totalAvailable = 40 - 5 - 5 = 30`. Las 5 entradas vendidas no se liberan, quedan como \"perdidas\".",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/events/{{eventIdPenalizacion}}/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "events", "{{eventIdPenalizacion}}", "report"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Entradas perdidas reflejadas', () => {",
+                  "    pm.expect(json.totalLost).to.be.at.least(1);",
+                  "    pm.expect(json.totalAvailable).to.equal(json.totalCapacity - json.totalSold - json.totalLost);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

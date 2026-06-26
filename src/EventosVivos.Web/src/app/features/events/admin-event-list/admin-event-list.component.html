@@ -1,0 +1,138 @@
+<div class="section">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+      <h1 class="page-title">Eventos</h1>
+      <p class="page-subtitle">Administra y consulta reportes de tus eventos</p>
+    </div>
+    <a routerLink="/admin/events/new" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Nuevo Evento</a>
+  </div>
+
+  <p *ngIf="error" class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3 mb-6">{{ error }}</p>
+
+  <div class="card p-4 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input [(ngModel)]="search" placeholder="Buscar por título..."
+               (input)="load()"
+               class="input-field pl-10">
+      </div>
+      <select [(ngModel)]="filterType" (change)="load()" class="filter-select">
+        <option value="">Todos los tipos</option>
+        <option value="conferencia">Conferencia</option>
+        <option value="taller">Taller</option>
+        <option value="concierto">Concierto</option>
+      </select>
+      <select [(ngModel)]="filterVenue" (change)="load()" class="filter-select">
+        <option value="">Todos los venues</option>
+        <option *ngFor="let v of venues" [value]="v.id">{{ v.name }}</option>
+      </select>
+      <select [(ngModel)]="filterStatus" (change)="load()" class="filter-select">
+        <option value="">Todos los estados</option>
+        <option value="activo">Activo</option>
+        <option value="cancelado">Cancelado</option>
+        <option value="completado">Completado</option>
+      </select>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="space-y-3">
+    <div *ngFor="let _ of [1,2,3]" class="card p-5">
+      <div class="skeleton h-5 w-2/3 mb-3"></div>
+      <div class="skeleton h-4 w-1/3 mb-2"></div>
+      <div class="skeleton h-4 w-1/2"></div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-surface-200" *ngIf="!loading && events.length > 0">
+    <table class="min-w-full divide-y divide-surface-200">
+      <thead class="bg-surface-50">
+        <tr>
+          <th class="px-5 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-wider">Evento</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-wider">Tipo</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-wider">Estado</th>
+          <th class="px-5 py-3 text-left text-xs font-semibold text-surface-500 uppercase tracking-wider">Disponibles</th>
+          <th class="px-5 py-3 text-right text-xs font-semibold text-surface-500 uppercase tracking-wider">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-surface-100">
+        <tr *ngFor="let e of events" class="hover:bg-surface-50 transition-colors">
+          <td class="px-5 py-4">
+            <p class="font-semibold text-surface-900">{{ e.title }}</p>
+            <p class="text-xs text-surface-400 mt-0.5">{{ e.venueName }} — {{ e.startDate | date:'d MMM y' }}</p>
+          </td>
+          <td class="px-5 py-4">
+            <span class="badge-primary">{{ getTypeLabel(e.type) }}</span>
+          </td>
+          <td class="px-5 py-4">
+            <span [class]="getStatusVariant(e.status)">{{ e.status }}</span>
+          </td>
+          <td class="px-5 py-4 text-sm text-surface-600">{{ e.availableTickets }}/{{ e.capacity }}</td>
+          <td class="px-5 py-4 text-right">
+            <div class="flex items-center justify-end gap-2">
+              <a [routerLink]="['/admin/events', e.id, 'report']"
+                 class="btn-secondary text-xs !px-4 !py-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Reporte
+              </a>
+              <button *ngIf="e.status === 'activo'"
+                      (click)="openCancelModal(e)"
+                      class="btn-danger text-xs !px-4 !py-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                Cancelar
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!loading && events.length === 0" class="animate-fade-in">
+    <app-empty-state message="No hay eventos. Crea tu primer evento para empezar.">
+      <a routerLink="/admin/events/new" class="btn-primary mt-4">Crear Evento</a>
+    </app-empty-state>
+  </div>
+</div>
+
+<div *ngIf="showCancelModal"
+     class="fixed inset-0 z-50 flex items-center justify-center"
+     (click)="closeCancelModal()">
+  <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+  <div class="relative card p-6 mx-4 max-w-sm w-full animate-scale-in"
+       (click)="$event.stopPropagation()">
+    <div class="text-center">
+      <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-surface-900 mb-2">Cancelar Evento</h3>
+      <p class="text-sm text-surface-500 mb-1">
+        ¿Estás seguro de cancelar el evento
+        <span class="font-semibold text-surface-700">"{{ eventToCancel?.title }}"</span>?
+      </p>
+      <p class="text-xs text-red-600 font-medium mb-6">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="flex gap-3">
+      <button (click)="closeCancelModal()"
+              class="btn-secondary flex-1 text-sm !px-4 !py-2.5">
+        Volver
+      </button>
+      <button (click)="confirmCancel()"
+              class="btn-danger flex-1 text-sm !px-4 !py-2.5">
+        Sí, cancelar evento
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<div class="section max-w-2xl mx-auto">
+  <div class="mb-8">
+    <a routerLink="/admin/events" class="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-1 mb-4">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Volver a eventos
+    </a>
+    <h1 class="page-title">Reporte de Ocupación</h1>
+    <p class="page-subtitle">Métricas detalladas del evento</p>
+  </div>
+
+  <div *ngIf="loading" class="card p-6">
+    <div class="skeleton h-6 w-2/3 mb-6"></div>
+    <div class="space-y-4">
+      <div *ngFor="let _ of [1,2,3,4,5,6,7]" class="flex justify-between">
+        <div class="skeleton h-4 w-24"></div>
+        <div class="skeleton h-4 w-16"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="alert-error">{{ error }}</div>
+
+  <div *ngIf="report" class="card p-6 animate-slide-up">
+    <div class="flex items-center gap-4 mb-6 pb-4 border-b border-surface-100">
+      <div class="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center">
+        <svg class="w-6 h-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-surface-900">{{ report.eventTitle }}</h2>
+        <p class="text-sm text-surface-500">{{ report.venueName }}</p>
+      </div>
+      <span [class]="getStatusVariant(report.eventStatus) + ' ml-auto'">{{ report.eventStatus }}</span>
+    </div>
+
+    <div class="mb-6">
+      <div class="flex justify-between text-sm mb-1.5">
+        <span class="text-surface-500">Ocupación</span>
+        <span class="font-bold text-surface-900">{{ report.occupancyPercentage }}%</span>
+      </div>
+      <div class="w-full h-3 bg-surface-100 rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-all duration-700"
+             [style.width.%]="report.occupancyPercentage"
+             [class.bg-emerald-500]="report.occupancyPercentage < 60"
+             [class.bg-primary-500]="report.occupancyPercentage >= 60 && report.occupancyPercentage < 85"
+             [class.bg-amber-500]="report.occupancyPercentage >= 85 && report.occupancyPercentage < 95"
+             [class.bg-red-500]="report.occupancyPercentage >= 95">
+        </div>
+      </div>
+    </div>
+
+    <dl class="space-y-4">
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Capacidad total</dt>
+        <dd class="font-semibold text-surface-900">{{ report.totalCapacity }}</dd>
+      </div>
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Entradas vendidas</dt>
+        <dd class="font-semibold text-emerald-600">{{ report.totalSold }}</dd>
+      </div>
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Entradas perdidas</dt>
+        <dd class="font-semibold text-red-600">{{ report.totalLost }}</dd>
+      </div>
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Entradas disponibles</dt>
+        <dd class="font-semibold text-surface-900">{{ report.totalAvailable }}</dd>
+      </div>
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Porcentaje de ocupación</dt>
+        <dd class="font-bold text-lg text-primary-600">{{ report.occupancyPercentage }}%</dd>
+      </div>
+      <div class="flex justify-between items-center py-2 border-b border-surface-50">
+        <dt class="text-sm text-surface-500">Ingresos totales</dt>
+        <dd class="font-bold text-lg text-primary-600">${{ report.totalRevenue }}</dd>
+      </div>
+      <div class="flex justify-between items-center py-2">
+        <dt class="text-sm text-surface-500">Estado del evento</dt>
+        <dd><span [class]="getStatusVariant(report.eventStatus)">{{ report.eventStatus }}</span></dd>
+      </div>
+    </dl>
+  </div>
+</div>

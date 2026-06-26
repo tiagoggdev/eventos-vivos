@@ -1,0 +1,76 @@
+<div class="section max-w-2xl mx-auto">
+  <div class="mb-8">
+    <h1 class="page-title">Gestión de Reservas</h1>
+    <p class="page-subtitle">Confirma pagos o cancela reservas por ID</p>
+  </div>
+
+  <div class="card p-6 mb-6">
+    <div class="space-y-4">
+      <div>
+        <label class="input-label">ID de Reserva</label>
+        <input type="number" [(ngModel)]="reservationId" placeholder="Ej: 123"
+               class="input-field">
+      </div>
+
+      <div class="flex gap-3">
+        <button (click)="pay()" [disabled]="loading || !reservationId"
+                class="btn-success flex-1">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          {{ loading ? 'Procesando...' : 'Confirmar Pago' }}
+        </button>
+        <button (click)="cancel()" [disabled]="loading || !reservationId"
+                class="btn-danger flex-1">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          {{ loading ? 'Procesando...' : 'Cancelar Reserva' }}
+        </button>
+      </div>
+
+      <p *ngIf="error" class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">{{ error }}</p>
+    </div>
+  </div>
+
+  <div *ngIf="result" class="animate-slide-up">
+    <div class="card p-6">
+      <div class="flex items-center gap-3 mb-5 pb-4 border-b border-surface-100">
+        <div class="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
+          <svg class="w-5 h-5 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-surface-900">Resultado</h2>
+        <span [class]="getStatusVariant(result.status) + ' ml-auto'">{{ result.status }}</span>
+      </div>
+
+      <dl class="space-y-3">
+        <div class="flex justify-between items-center py-2 border-b border-surface-50">
+          <dt class="text-sm text-surface-500">ID</dt>
+          <dd class="font-mono font-semibold text-surface-900">#{{ result.id }}</dd>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-surface-50">
+          <dt class="text-sm text-surface-500">Evento</dt>
+          <dd class="font-semibold text-surface-900 text-right max-w-[60%] truncate">{{ result.eventTitle }}</dd>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-surface-50">
+          <dt class="text-sm text-surface-500">Estado</dt>
+          <dd><span [class]="getStatusVariant(result.status)">{{ result.status }}</span></dd>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-surface-50" *ngIf="result.reservationCode">
+          <dt class="text-sm text-surface-500">Código único</dt>
+          <dd class="font-mono font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded">{{ result.reservationCode }}</dd>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-surface-50" *ngIf="result.canceledAt">
+          <dt class="text-sm text-surface-500">Cancelado el</dt>
+          <dd class="font-semibold text-surface-900">{{ result.canceledAt | date:'d MMM y, h:mm a' }}</dd>
+        </div>
+        <div class="flex justify-between items-center py-2" *ngIf="result.lostTickets > 0">
+          <dt class="text-sm text-surface-500">Entradas perdidas</dt>
+          <dd class="font-semibold text-red-600">{{ result.lostTickets }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</div>
